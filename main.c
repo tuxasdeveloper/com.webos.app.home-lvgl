@@ -805,6 +805,9 @@ int main(void)
         .id = APP_ID,
         .title = "Home",
         .window_type = WINDOW_TYPE,
+        /* The system home stays running behind the other apps, as the web
+         * home does; the home that is an ordinary app closes like one. */
+        .keep_alive = !strcmp(WINDOW_TYPE, "_WEBOS_WINDOW_TYPE_SYSTEM_UI"),
         .on_relaunch = on_relaunch,
     };
     if (!lw_app_init(&config))
