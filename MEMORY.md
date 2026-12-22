@@ -3,6 +3,11 @@
 **At idle the two home processes together use 6.9 MiB (PSS), where those of the
 web home use 74.1 MiB. The system has 77 MiB more available.**
 
+These figures are for software rendering. LVGL draws with OpenGL ES by default
+since lvgl-webos has it, which takes more: on a Raspberry Pi 5, CPU and GPU memory
+together are 36 to 44 MB while home shows and 26 MB while it is hidden, against
+7 MB in software. The lvgl-webos README says how to choose.
+
 ## Measured
 
 QEMU x86-64 guest, 2 GiB RAM, 1920x1080, one output. For the web home,
@@ -36,7 +41,7 @@ One instance on its own:
 
 ## How
 
-* **No OpenGL and no SDL.** LVGL draws in software. SDL's renderer then only
+* **No OpenGL and no SDL**, with software rendering. SDL's renderer then only
   showed the picture, and for that loaded Mesa and LLVM and kept three more
   copies of the screen. Frames now go to the compositor through `wl_shm`.
 * **One screen buffer.** LVGL draws into a buffer of 54 lines. A second
