@@ -47,10 +47,10 @@ The app needs the [lvgl-webos](https://github.com/tuxasdeveloper/lvgl-webos)
 library. The recipes of both are in
 [meta-webosose](https://github.com/tuxasdeveloper/meta-webosose) (`meta-webos`
 layer, branch `wrynose`). There it is the default home screen. To go back to the
-web home, leave `lvglhome` out in `webos-local.conf`:
+web home, set this in `webos-local.conf`:
 
 ```
-WEBOS_SLIM = "gtk"
+WEBOS_SLIM = "false"
 ```
 
 To build only this app:
@@ -59,7 +59,7 @@ To build only this app:
 bitbake com.webos.app.home-lvgl
 ```
 
-If `lvglhome` is off, the package installs an ordinary app next to the web home,
+With `WEBOS_SLIM = "false"`, the package installs an ordinary app next to the web home,
 with the ID `com.webos.app.home.lvgl`.
 
 ## Files
