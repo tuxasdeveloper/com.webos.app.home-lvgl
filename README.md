@@ -62,6 +62,20 @@ bitbake com.webos.app.home-lvgl
 With `WEBOS_SLIM = "false"`, the package installs an ordinary app next to the web home,
 with the ID `com.webos.app.home.lvgl`.
 
+## Where appinfo.json comes from
+
+There is no `appinfo.json` in this repository. The `webos_lvgl_app` class of
+`meta-webosose` writes it at build time from the recipe, together with the icon
+and the Luna bus files (role, permissions and manifest) that the app needs. Its
+contents depend on `WEBOS_SLIM`:
+
+| | `WEBOS_SLIM = "true"` | `WEBOS_SLIM = "false"` |
+|---|---|---|
+| `id` | `com.webos.app.home` | `com.webos.app.home.lvgl` |
+| `title` | Home | Home (LVGL) |
+| `visible` | `false` | `true` |
+| `defaultWindowType` | `system_ui` | not set |
+
 ## Files
 
 | | |

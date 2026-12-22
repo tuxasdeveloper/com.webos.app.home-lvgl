@@ -529,6 +529,19 @@ static void on_search_done(lv_event_t *e)
         lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
 }
 
+/* The text area inserts any key it does not handle as a character, Escape and
+ * Tab included, and the search would then match nothing. Escape closes the
+ * on-screen keyboard instead. */
+static void on_search_insert(lv_event_t *e)
+{
+    const unsigned char *text = lv_event_get_param(e);
+    if (!text || (text[0] >= ' ' && text[0] != 0x7f))
+        return;
+    lv_textarea_set_insert_replace(lv_event_get_current_target_obj(e), "");
+    if (text[0] == LV_KEY_ESC)
+        lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+}
+
 static void on_keyboard_cancel(lv_event_t *e)
 {
     (void)e;
@@ -693,6 +706,7 @@ static void create_pad(void)
     lv_obj_add_event_cb(search, on_search_changed, LV_EVENT_VALUE_CHANGED, NULL);
     lv_obj_add_event_cb(search, on_search_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_add_event_cb(search, on_search_done, LV_EVENT_READY, NULL);
+    lv_obj_add_event_cb(search, on_search_insert, LV_EVENT_INSERT, NULL);
 
     lv_obj_update_layout(search);
 
