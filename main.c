@@ -151,15 +151,15 @@ static void set_editing(edit_t mode)
 static void show_pad(bool show)
 {
     lw_ui_popup_close();
-    lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(history_panel, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(keyboard, true);
+    lv_obj_set_hidden(history_panel, true);
     set_editing(EDIT_NONE);
     if (show) {
         /* Open with no search, on the first page. */
         lv_textarea_set_text(search, "");
-        lv_obj_remove_flag(pad, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(pad, false);
     } else {
-        lv_obj_add_flag(pad, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(pad, true);
     }
 }
 
@@ -288,14 +288,14 @@ static void on_long_pressed(lv_event_t *e)
 static void on_background_clicked(lv_event_t *e)
 {
     (void)e;
-    lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(keyboard, true);
     set_editing(EDIT_NONE);
 }
 
 /* A long press on obj starts editing; a click leaves it. */
 static void edit_surface(lv_obj_t *obj, edit_t mode)
 {
-    lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(obj, true);
     lv_obj_add_event_cb(obj, on_long_pressed, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)mode);
     lv_obj_add_event_cb(obj, on_background_clicked, LV_EVENT_SHORT_CLICKED, NULL);
 }
@@ -386,8 +386,9 @@ static void fill_pad(void)
         /* Each app sits in a cell of fixed width, so that rows line up. */
         lv_obj_t *cell = lw_ui_box(page);
         lv_obj_set_size(cell, lw_px(160), lw_px(170));
-        lv_obj_add_flag(cell, LV_OBJ_FLAG_SCROLL_CHAIN | LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-        lv_obj_remove_flag(cell, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_scroll_chain(cell, true);
+        lv_obj_set_overflow_visible(cell, true);
+        lv_obj_set_clickable(cell, false);
         lv_obj_t *icon = add_app(cell, apps[i], lw_px(100), true, EDIT_PAD, !is_pinned(apps[i]->id));
         lv_obj_align(icon, LV_ALIGN_TOP_MID, 0, 0);
         shown++;
@@ -395,9 +396,9 @@ static void fill_pad(void)
     free(apps);
 
     if (shown)
-        lv_obj_add_flag(empty_label, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(empty_label, true);
     else
-        lv_obj_remove_flag(empty_label, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(empty_label, false);
 }
 
 /* ----- search history ----- */
@@ -434,14 +435,14 @@ static void remember_search(void)
 static void show_history(bool show)
 {
     if (show) {
-        lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_add_flag(lw_ui_pager_obj(pager), LV_OBJ_FLAG_HIDDEN);
-        lv_obj_add_flag(empty_label, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(history_panel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(keyboard, true);
+        lv_obj_set_hidden(lw_ui_pager_obj(pager), true);
+        lv_obj_set_hidden(empty_label, true);
+        lv_obj_set_hidden(history_panel, false);
         fill_history();
     } else {
-        lv_obj_add_flag(history_panel, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(lw_ui_pager_obj(pager), LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(history_panel, true);
+        lv_obj_set_hidden(lw_ui_pager_obj(pager), false);
     }
 }
 
@@ -487,7 +488,7 @@ static void fill_history(void)
     for (size_t i = 0; i < history_count; i++) {
         lv_obj_t *chip = lw_ui_box(history_chips);
         lv_obj_set_size(chip, LV_SIZE_CONTENT, lw_px(39));
-        lv_obj_add_flag(chip, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_clickable(chip, true);
         lv_obj_set_style_bg_color(chip, lv_color_black(), 0);
         lv_obj_set_style_bg_opa(chip, LV_OPA_30, 0);
         lv_obj_set_style_radius(chip, lw_px(5), 0);
@@ -500,7 +501,7 @@ static void fill_history(void)
 
         lv_obj_t *remove = lv_label_create(chip);
         lv_label_set_text(remove, LV_SYMBOL_CLOSE);
-        lv_obj_add_flag(remove, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_clickable(remove, true);
         lv_obj_set_ext_click_area(remove, lw_px(12));
         lv_obj_add_event_cb(remove, on_history_removed, LV_EVENT_CLICKED, (void *)(intptr_t)i);
     }
@@ -517,7 +518,7 @@ static void on_apps_changed(void *user)
 static void on_launchpad_button(lv_event_t *e)
 {
     (void)e;
-    show_pad(lv_obj_has_flag(pad, LV_OBJ_FLAG_HIDDEN));
+    show_pad(lv_obj_is_hidden(pad));
 }
 
 static void on_search_changed(lv_event_t *e)
@@ -531,14 +532,14 @@ static void on_search_clicked(lv_event_t *e)
 {
     (void)e;
     show_history(false);
-    lv_obj_remove_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(keyboard, false);
 }
 
 static void on_search_done(lv_event_t *e)
 {
     remember_search();
     if (lv_event_get_current_target_obj(e) == keyboard)
-        lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(keyboard, true);
 }
 
 /* The text area inserts any key it does not handle as a character, Escape and
@@ -551,19 +552,19 @@ static void on_search_insert(lv_event_t *e)
         return;
     lv_textarea_set_insert_replace(lv_event_get_current_target_obj(e), "");
     if (text[0] == LV_KEY_ESC)
-        lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(keyboard, true);
 }
 
 static void on_keyboard_cancel(lv_event_t *e)
 {
     (void)e;
-    lv_obj_add_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(keyboard, true);
 }
 
 static void on_history_button(lv_event_t *e)
 {
     (void)e;
-    bool shown = !lv_obj_has_flag(history_panel, LV_OBJ_FLAG_HIDDEN);
+    bool shown = !lv_obj_is_hidden(history_panel);
     show_history(!shown);
     if (shown)
         fill_pad();
@@ -610,7 +611,7 @@ static lv_obj_t *picture_button(lv_obj_t *parent, const char *name, int32_t size
 {
     lv_obj_t *image = picture(parent, name, size, size);
     lv_image_set_inner_align(image, LV_IMAGE_ALIGN_CONTAIN);
-    lv_obj_add_flag(image, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(image, true);
     lv_obj_set_style_opa(image, LV_OPA_70, LV_STATE_PRESSED);
     lv_obj_add_event_cb(image, cb, LV_EVENT_CLICKED, NULL);
     return image;
@@ -636,7 +637,7 @@ static lv_obj_t *app_row(lv_obj_t *parent)
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     /* The icons bring 8 of their own on each side. */
     lv_obj_set_style_pad_column(row, lw_px(2), 0);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    lv_obj_set_overflow_visible(row, true);
     lv_obj_set_scrollbar_mode(row, LV_SCROLLBAR_MODE_OFF);
     edit_surface(row, EDIT_BAR);
     return row;
@@ -645,7 +646,7 @@ static lv_obj_t *app_row(lv_obj_t *parent)
 static void create_home(void)
 {
     lv_obj_t *screen = lv_screen_active();
-    lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollable(screen, false);
     lv_obj_t *wallpaper = picture(screen, "app_bg.bin", lw_app_width(), lw_app_height());
     edit_surface(wallpaper, EDIT_BAR);
 
@@ -666,7 +667,7 @@ static void create_bar(void)
     lv_obj_set_style_pad_column(bar, lw_px(10), 0);
     lv_obj_set_flex_flow(bar, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(bar, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_add_flag(bar, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    lv_obj_set_overflow_visible(bar, true);
     edit_surface(bar, EDIT_BAR);
 
     picture_button(bar, "launchpad.png", lw_px(72), on_launchpad_button);
@@ -676,7 +677,7 @@ static void create_bar(void)
     /* Scrolls sideways when the running apps do not fit. */
     bar_running = app_row(bar);
     lv_obj_set_flex_grow(bar_running, 1);
-    lv_obj_remove_flag(bar_running, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    lv_obj_set_overflow_visible(bar_running, false);
     lv_obj_set_scroll_dir(bar_running, LV_DIR_HOR);
     divider(bar);
     picture_button(bar, "settings.png", lw_px(52), on_options_button);
@@ -703,7 +704,7 @@ static void create_pad(void)
     lv_obj_set_size(pad, lw_app_width(), lw_app_height());
     edit_surface(pad, EDIT_PAD);
     lv_obj_t *wallpaper = picture(pad, "launchpad_bg.bin", lw_app_width(), lw_app_height());
-    lv_obj_remove_flag(wallpaper, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(wallpaper, false);
 
     search = lv_textarea_create(pad);
     /* Blinking would redraw all the time, and keep a second frame buffer. */
@@ -723,14 +724,14 @@ static void create_pad(void)
     lv_obj_update_layout(search);
 
     lv_obj_t *sort = light_box(lw_ui_box(pad), lw_px(44), lw_px(54));
-    lv_obj_add_flag(sort, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(sort, true);
     lv_obj_align_to(sort, search, LV_ALIGN_RIGHT_MID, 0, 0);
     /* Only the dots show: they sit inside the search box. */
     lv_obj_set_style_bg_opa(sort, LV_OPA_TRANSP, 0);
     lv_obj_add_event_cb(sort, on_sort_button, LV_EVENT_CLICKED, NULL);
     for (int i = 0; i < 3; i++) {
         lv_obj_t *dot = lw_ui_box(sort);
-        lv_obj_remove_flag(dot, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_clickable(dot, false);
         lv_obj_set_size(dot, lw_px(5), lw_px(5));
         lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_bg_color(dot, lv_color_hex(0x202020), 0);
@@ -739,7 +740,7 @@ static void create_pad(void)
     }
 
     lv_obj_t *recent = light_box(lw_ui_box(pad), lw_px(54), lw_px(54));
-    lv_obj_add_flag(recent, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(recent, true);
     lv_obj_align_to(recent, search, LV_ALIGN_OUT_RIGHT_MID, lw_px(16), 0);
     lv_obj_add_event_cb(recent, on_history_button, LV_EVENT_CLICKED, NULL);
     lv_obj_t *clock = picture(recent, "historysearch.png", lw_px(34), lw_px(34));
@@ -761,7 +762,7 @@ static void create_pad(void)
     lv_obj_t *clear = lv_label_create(history_panel);
     lv_label_set_text(clear, "Clear All");
     lv_obj_set_style_text_font(clear, lw_font(24), 0);
-    lv_obj_add_flag(clear, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(clear, true);
     lv_obj_set_ext_click_area(clear, lw_px(12));
     lv_obj_align(clear, LV_ALIGN_TOP_RIGHT, 0, 0);
     lv_obj_add_event_cb(clear, on_history_cleared, LV_EVENT_CLICKED, NULL);
