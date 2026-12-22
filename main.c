@@ -15,6 +15,7 @@
 #include <unistd.h>
 
 /* APP_ID and WINDOW_TYPE come from the build. */
+#define SYSTEM_HOME (strcmp(WINDOW_TYPE, "_WEBOS_WINDOW_TYPE_SYSTEM_UI") == 0)
 #define SETTINGS_ID "com.palm.app.settings"
 #define COLUMNS 6
 #define ROWS 2
@@ -253,9 +254,20 @@ static void open_app_menu(lv_obj_t *icon, edit_t where)
 
 /* ----- app icons ----- */
 
+/* The system home steps aside once the app is up, as the web home does: an
+ * app that was running already, minimized, adds no window, and the
+ * compositor would leave the home screen over it. */
+static void on_launched(void *user)
+{
+    (void)user;
+    if (SYSTEM_HOME)
+        lw_app_hide();
+}
+
 static void on_app_clicked(lv_event_t *e)
 {
-    lw_apps_launch(lw_ui_app_icon_id(lv_event_get_current_target_obj(e)));
+    lw_apps_launch_then(lw_ui_app_icon_id(lv_event_get_current_target_obj(e)),
+                        on_launched, NULL);
     show_pad(false);
 }
 
@@ -807,7 +819,7 @@ int main(void)
         .window_type = WINDOW_TYPE,
         /* The system home stays running behind the other apps, as the web
          * home does; the home that is an ordinary app closes like one. */
-        .keep_alive = !strcmp(WINDOW_TYPE, "_WEBOS_WINDOW_TYPE_SYSTEM_UI"),
+        .keep_alive = SYSTEM_HOME,
         .on_relaunch = on_relaunch,
     };
     if (!lw_app_init(&config))
