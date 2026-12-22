@@ -43,7 +43,8 @@ languages other than English.
 
 ## Building
 
-The app needs the `lvgl-webos` library and the recipes in
+The app needs the [lvgl-webos](https://github.com/tuxasdeveloper/lvgl-webos)
+library. The recipes of both are in
 [meta-webosose](https://github.com/tuxasdeveloper/meta-webosose) (`meta-webos`
 layer, branch `wrynose`). There it is the default home screen. To go back to the
 web home, leave `lvglhome` out in `webos-local.conf`:

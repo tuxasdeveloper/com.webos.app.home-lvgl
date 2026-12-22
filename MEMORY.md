@@ -48,9 +48,8 @@ One instance on its own:
   has an output.
 * **The text cursor does not blink**, which would keep the second buffer.
 
-Most of this is in the `lvgl-webos` library of
-[meta-webosose](https://github.com/tuxasdeveloper/meta-webosose), so other apps
-that use it have it too.
+Most of this is in the [lvgl-webos](https://github.com/tuxasdeveloper/lvgl-webos)
+library, so other apps that use it have it too.
 
 ## The price: disk space
 
